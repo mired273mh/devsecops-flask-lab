@@ -806,7 +806,15 @@ def plot_triage_accuracy(df: pd.DataFrame, out_path: Path) -> None:
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.legend(loc="upper left", frameon=True)
 
-    plt.tight_layout()
+    fig.text(
+        0.5,
+        0.015,
+        "Ghi chú: Precision = TP / (TP + FP) trên các cảnh báo bảo mật (>= Low); 3 cảnh báo ZAP Informational được tách riêng làm telemetry.",
+        ha="center",
+        fontsize=8.5,
+        color="#444444",
+    )
+    plt.tight_layout(rect=[0, 0.05, 1, 1])
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
