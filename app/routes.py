@@ -35,9 +35,8 @@ def index():
     # Thiết lập session thăm trang để kiểm chứng cookie flags khi quét DAST
     session["visits"] = session.get("visits", 0) + 1
 
-    # [FP-01] Mẫu kiểm chứng False Positive có kiểm soát:
-    # random.choice kích hoạt Bandit B311 (LOW) nhưng chỉ chọn CSS class trang trí UI, không liên quan bảo mật.
-    badge_class = random.choice(UI_BADGE_CLASSES)
+    # [FP-01] Đã xác minh là False Positive (chỉ chọn CSS class trang trí UI, xem docs/fp-triage.md)
+    badge_class = random.choice(UI_BADGE_CLASSES)  # nosec B311
 
     db = get_db()
     notes = list_public_notes(db)
