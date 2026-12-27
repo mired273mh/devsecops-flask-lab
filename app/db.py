@@ -97,10 +97,10 @@ def create_user(conn: sqlite3.Connection, username: str, raw_password: str) -> i
 def authenticate_user(
     conn: sqlite3.Connection, username: str, raw_password: str
 ) -> dict | None:
-    """Xác thực tài khoản người dùng."""
-    # [VULN-01] SQL Injection (CWE-89): Nối trực tiếp username vào chuỗi truy vấn SQL
+    """Xác thực tài khoản người dùng bằng truy vấn tham số hóa."""
     row = conn.execute(
-        f"SELECT id, username, password_hash FROM users WHERE username = '{username}'"
+        "SELECT id, username, password_hash FROM users WHERE username = ?",
+        (username,),
     ).fetchone()
     if row is None:
         return None
@@ -133,10 +133,18 @@ def list_public_notes(conn: sqlite3.Connection) -> list[dict]:
     return [dict(row) for row in rows]
 
 
+def _escape_like(term: str) -> str:
+    """Escape ký tự wildcard LIKE để chỉ khớp chuỗi con theo nghĩa đen."""
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def search_notes(conn: sqlite3.Connection, query: str) -> list[dict]:
-    """Tìm kiếm ghi chú công khai theo từ khóa."""
-    # [VULN-01] SQL Injection (CWE-89): Nối f-string trực tiếp vào câu lệnh SQL tìm kiếm
+    """Tìm kiếm ghi chú công khai theo từ khóa bằng parameterized query."""
+    pattern = f"%{_escape_like(query)}%"
     rows = conn.execute(
-        f"SELECT id, title, content, owner, created_at FROM notes WHERE is_public = 1 AND (title LIKE '%{query}%' OR content LIKE '%{query}%') ORDER BY id DESC"
+        "SELECT id, title, content, owner, created_at FROM notes "
+        "WHERE is_public = 1 AND (title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\') "
+        "ORDER BY id DESC",
+        (pattern, pattern),
     ).fetchall()
     return [dict(row) for row in rows]

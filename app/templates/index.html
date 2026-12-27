@@ -17,6 +17,7 @@
 <section class="card">
   <h2>Tạo ghi chú mới</h2>
   <form method="post" action="{{ url_for('main.add_note') }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="title">Tiêu đề</label>
     <input id="title" type="text" name="title" required>
 
