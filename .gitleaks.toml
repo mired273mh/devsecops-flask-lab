@@ -1,0 +1,23 @@
+title = "DevSecOps Flask Lab - Gitleaks Policy"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "lab-fake-secret"
+description = "Detected hardcoded fake lab secret/token (CWE-798)"
+regex = '''LAB_FAKE_(?:SECRET|TOKEN)_[A-Za-z0-9]{16,}'''
+entropy = 3.0
+tags = ["lab", "secret", "cwe-798"]
+
+[allowlist]
+description = "Loại trừ tài liệu minh họa, file cấu hình mẫu, test fixtures và thư mục output"
+paths = [
+    '''^docs/''',
+    '''^tests/''',
+    '''^reports/''',
+    '''^artifacts/''',
+    '''^\.env\.example$''',
+    '''^\.gitleaks\.toml$''',
+    '''^README\.md$''',
+]

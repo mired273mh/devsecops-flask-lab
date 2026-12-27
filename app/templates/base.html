@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DevSecOps Notes Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">DevSecOps Notes Lab</a>
+      <nav class="nav-links">
+        {% if session.get('username') %}
+          <span>Xin chào, <strong>{{ session.get('username') }}</strong></span>
+          <form method="post" action="{{ url_for('main.logout') }}" class="inline-form">
+            <button type="submit" class="btn-secondary">Đăng xuất</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">Đăng nhập</a>
+          <a href="{{ url_for('main.register') }}">Đăng ký</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

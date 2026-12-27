@@ -1,0 +1,600 @@
+name: DevSecOps Security Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - baseline
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12.16"
+  GITLEAKS_VERSION: "v8.30.1"
+  TRIVY_VERSION: "v0.70.0"
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1-bare"
+
+jobs:
+  unit-test:
+    name: "1. Unit Test (pytest)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record job start time
+        shell: bash
+        run: echo "JOB_START_EPOCH=$(date +%s.%N)" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install runtime and pytest dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest==9.2.0
+
+      - name: Run pytest and export JSON report
+        id: run_pytest
+        shell: bash
+        run: |
+          mkdir -p reports
+          set +e
+          pytest -v --junitxml=reports/pytest-junit.xml 2>&1 | tee reports/pytest.log
+          PYTEST_RC=${PIPESTATUS[0]}
+          set -e
+          python3 - <<'PY' "$PYTEST_RC"
+          import json, sys, xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          exit_code = int(sys.argv[1])
+          junit_path = Path("reports/pytest-junit.xml")
+          total = failed = errors = skipped = 0
+          duration = 0.0
+          if junit_path.exists():
+              root = ET.parse(junit_path).getroot()
+              suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+              for suite in suites:
+                  total += int(suite.attrib.get("tests", 0))
+                  failed += int(suite.attrib.get("failures", 0))
+                  errors += int(suite.attrib.get("errors", 0))
+                  skipped += int(suite.attrib.get("skipped", 0))
+                  duration += float(suite.attrib.get("time", 0.0))
+
+          passed = max(0, total - failed - errors - skipped)
+          Path("reports/pytest-report.json").write_text(
+              json.dumps(
+                  {
+                      "total": total,
+                      "passed": passed,
+                      "failed": failed,
+                      "errors": errors,
+                      "skipped": skipped,
+                      "duration_seconds": round(duration, 3),
+                      "exit_code": exit_code,
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          sys.exit(exit_code)
+          PY
+
+      - name: Record stage timing
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports
+          python3 - <<'PY' "${{ job.status }}"
+          import json, os, sys, time
+          from pathlib import Path
+
+          start = float(os.environ.get("JOB_START_EPOCH", time.time()))
+          duration = round(max(0.0, time.time() - start), 2)
+          Path("reports/timing-unit-test.json").write_text(
+              json.dumps(
+                  {
+                      "job": "unit-test",
+                      "status": sys.argv[1],
+                      "duration_seconds": duration,
+                      "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                      "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
+                      "sha": os.environ.get("GITHUB_SHA", ""),
+                      "ref_name": os.environ.get("GITHUB_REF_NAME", ""),
+                      "event_name": os.environ.get("GITHUB_EVENT_NAME", ""),
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload unit-test artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifact-unit-test
+          path: reports/
+          if-no-files-found: warn
+
+  secret-scan:
+    name: "2. Secret Scan (Gitleaks)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record job start time
+        shell: bash
+        run: echo "JOB_START_EPOCH=$(date +%s.%N)" >> "$GITHUB_ENV"
+
+      - name: Checkout full history for Gitleaks
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks ${{ env.GITLEAKS_VERSION }}
+        shell: bash
+        run: |
+          VER="${GITLEAKS_VERSION#v}"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/${GITLEAKS_VERSION}/gitleaks_${VER}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo mv gitleaks /usr/local/bin/gitleaks
+          rm -f gitleaks.tar.gz
+          gitleaks version
+
+      - name: Run Gitleaks scan (working tree + PR commit range)
+        shell: bash
+        run: |
+          mkdir -p reports
+          gitleaks dir \
+            --config .gitleaks.toml \
+            --report-format json \
+            --report-path reports/gitleaks-dir.json \
+            --redact \
+            --exit-code 0 \
+            --verbose . 2>&1 | tee reports/gitleaks.log
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            echo "Scanning PR commit range: ${BASE_SHA}..${HEAD_SHA}" | tee -a reports/gitleaks.log
+            gitleaks git \
+              --config .gitleaks.toml \
+              --log-opts="${BASE_SHA}..${HEAD_SHA}" \
+              --report-format json \
+              --report-path reports/gitleaks-pr-git.json \
+              --redact \
+              --exit-code 0 \
+              --verbose . 2>&1 | tee -a reports/gitleaks.log
+          fi
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          merged = []
+          seen = set()
+          for fname in ("reports/gitleaks-dir.json", "reports/gitleaks-pr-git.json"):
+              p = Path(fname)
+              if not p.exists():
+                  continue
+              raw = p.read_text(encoding="utf-8").strip()
+              if not raw:
+                  continue
+              data = json.loads(raw)
+              if not isinstance(data, list):
+                  continue
+              for item in data:
+                  key = (
+                      item.get("RuleID"),
+                      item.get("File"),
+                      item.get("StartLine"),
+                      item.get("Match"),
+                  )
+                  if key not in seen:
+                      seen.add(key)
+                      merged.append(item)
+
+          Path("reports/gitleaks.json").write_text(
+              json.dumps(merged, indent=2, ensure_ascii=False),
+              encoding="utf-8",
+          )
+          print(f"Gitleaks total unique findings: {len(merged)}")
+          PY
+
+      - name: Record stage timing
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports
+          python3 - <<'PY' "${{ job.status }}"
+          import json, os, sys, time
+          from pathlib import Path
+
+          start = float(os.environ.get("JOB_START_EPOCH", time.time()))
+          duration = round(max(0.0, time.time() - start), 2)
+          Path("reports/timing-secret-scan.json").write_text(
+              json.dumps(
+                  {
+                      "job": "secret-scan",
+                      "status": sys.argv[1],
+                      "duration_seconds": duration,
+                      "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                      "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
+                      "sha": os.environ.get("GITHUB_SHA", ""),
+                      "ref_name": os.environ.get("GITHUB_REF_NAME", ""),
+                      "event_name": os.environ.get("GITHUB_EVENT_NAME", ""),
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload secret-scan artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifact-secret-scan
+          path: reports/
+          if-no-files-found: warn
+
+  sast-scan:
+    name: "3. SAST (Bandit & Semgrep)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record job start time
+        shell: bash
+        run: echo "JOB_START_EPOCH=$(date +%s.%N)" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install SAST tools (Bandit & Semgrep)
+        run: |
+          python -m pip install --upgrade pip
+          pip install bandit==1.9.4 semgrep==1.190.0
+
+      - name: Run Bandit SAST
+        shell: bash
+        run: |
+          mkdir -p reports
+          bandit -r --ini .bandit -f json -o reports/bandit.json --exit-zero 2>&1 | tee reports/bandit.log
+
+      - name: Run Semgrep SAST (p/python + custom Flask rules)
+        shell: bash
+        run: |
+          mkdir -p reports
+          set +e
+          semgrep scan \
+            --config p/python \
+            --config .semgrep/custom-flask-rules.yml \
+            --json \
+            --output reports/semgrep.json \
+            --metrics=off \
+            app run.py 2>&1 | tee reports/semgrep.log
+          SG_RC=${PIPESTATUS[0]}
+          set -e
+          if [ ! -f reports/semgrep.json ]; then
+            echo "Fallback to local Semgrep rules only (rc=${SG_RC})" | tee -a reports/semgrep.log
+            semgrep scan \
+              --config .semgrep/custom-flask-rules.yml \
+              --json \
+              --output reports/semgrep.json \
+              --metrics=off \
+              app run.py 2>&1 | tee -a reports/semgrep.log
+          fi
+
+      - name: Record stage timing
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports
+          python3 - <<'PY' "${{ job.status }}"
+          import json, os, sys, time
+          from pathlib import Path
+
+          start = float(os.environ.get("JOB_START_EPOCH", time.time()))
+          duration = round(max(0.0, time.time() - start), 2)
+          Path("reports/timing-sast-scan.json").write_text(
+              json.dumps(
+                  {
+                      "job": "sast-scan",
+                      "status": sys.argv[1],
+                      "duration_seconds": duration,
+                      "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                      "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
+                      "sha": os.environ.get("GITHUB_SHA", ""),
+                      "ref_name": os.environ.get("GITHUB_REF_NAME", ""),
+                      "event_name": os.environ.get("GITHUB_EVENT_NAME", ""),
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload SAST artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifact-sast-scan
+          path: reports/
+          if-no-files-found: warn
+
+  sca-sbom:
+    name: "4-5. SCA & SBOM (Trivy & CycloneDX)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record job start time
+        shell: bash
+        run: echo "JOB_START_EPOCH=$(date +%s.%N)" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Generate CycloneDX SBOM (JSON 1.6)
+        shell: bash
+        run: |
+          mkdir -p reports
+          python -m pip install --upgrade pip
+          pip install cyclonedx-bom==9.0.2
+          cyclonedx-py requirements requirements.txt \
+            --output-format JSON \
+            --spec-version 1.6 \
+            --output-file reports/sbom.cdx.json 2>&1 | tee reports/cyclonedx.log
+
+      - name: Build Docker image for container SCA
+        shell: bash
+        run: docker build -t devsecops-lab:ci . 2>&1 | tee reports/docker-build-sca.log
+
+      - name: Trivy FS scan (requirements.txt)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: "fs"
+          scan-ref: "requirements.txt"
+          vuln-type: "library"
+          format: "json"
+          output: "reports/trivy-fs.json"
+          exit-code: "0"
+
+      - name: Trivy Container Image scan (ignore unfixed OS CVEs)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: "image"
+          image-ref: "devsecops-lab:ci"
+          ignore-unfixed: true
+          format: "json"
+          output: "reports/trivy-image.json"
+          exit-code: "0"
+
+      - name: Trivy Config / IaC scan (Dockerfile & Compose)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: "config"
+          scan-ref: "."
+          skip-dirs: ".git,.venv,reports,artifacts,docs,tests"
+          format: "json"
+          output: "reports/trivy-config.json"
+          exit-code: "0"
+
+      - name: Record stage timing
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports
+          python3 - <<'PY' "${{ job.status }}"
+          import json, os, sys, time
+          from pathlib import Path
+
+          start = float(os.environ.get("JOB_START_EPOCH", time.time()))
+          duration = round(max(0.0, time.time() - start), 2)
+          Path("reports/timing-sca-sbom.json").write_text(
+              json.dumps(
+                  {
+                      "job": "sca-sbom",
+                      "status": sys.argv[1],
+                      "duration_seconds": duration,
+                      "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                      "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
+                      "sha": os.environ.get("GITHUB_SHA", ""),
+                      "ref_name": os.environ.get("GITHUB_REF_NAME", ""),
+                      "event_name": os.environ.get("GITHUB_EVENT_NAME", ""),
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload SCA & SBOM artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifact-sca-sbom
+          path: reports/
+          if-no-files-found: warn
+
+  dast-scan:
+    name: "6. DAST (OWASP ZAP Baseline)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record job start time
+        shell: bash
+        run: echo "JOB_START_EPOCH=$(date +%s.%N)" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build and start Flask container in isolated Docker network
+        shell: bash
+        run: |
+          mkdir -p reports
+          docker build -t devsecops-lab:dast . 2>&1 | tee reports/docker-build-dast.log
+          docker network create lab-dast-net
+          docker run -d --name lab-app --network lab-dast-net -p 127.0.0.1:5000:5000 devsecops-lab:dast
+
+          READY=0
+          for i in $(seq 1 30); do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5000/health || true)
+            if [ "$CODE" = "200" ]; then
+              echo "Flask container healthy after ${i}s (HTTP 200)"
+              READY=1
+              break
+            fi
+            echo "Waiting for /health... attempt ${i}/30 (HTTP ${CODE})"
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "Flask container failed readiness check!"
+            docker logs lab-app || true
+            exit 1
+          fi
+
+      - name: Run OWASP ZAP Baseline against isolated container (http://lab-app:5000)
+        shell: bash
+        run: |
+          cp .zap/rules.tsv reports/rules.tsv
+          chmod 777 reports
+          chmod 644 reports/rules.tsv
+
+          set +e
+          docker run --rm --network lab-dast-net \
+            -v "${{ github.workspace }}/reports:/zap/wrk:rw" \
+            "${{ env.ZAP_IMAGE }}" \
+            zap-baseline.py -t http://lab-app:5000 -c rules.tsv -J zap-report.json -I 2>&1 | tee reports/zap.log
+          ZAP_RC=${PIPESTATUS[0]}
+          set -e
+
+          echo "ZAP exit code: $ZAP_RC"
+          if [ "$ZAP_RC" -ge 3 ] || [ ! -f reports/zap-report.json ]; then
+            echo "OWASP ZAP failed to produce zap-report.json (exit code $ZAP_RC)"
+            exit 1
+          fi
+
+      - name: Collect container logs and clean up isolated network
+        if: always()
+        shell: bash
+        run: |
+          docker logs lab-app > reports/dast-app.log 2>&1 || true
+          docker rm -f lab-app || true
+          docker network rm lab-dast-net || true
+
+      - name: Record stage timing
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports
+          python3 - <<'PY' "${{ job.status }}"
+          import json, os, sys, time
+          from pathlib import Path
+
+          start = float(os.environ.get("JOB_START_EPOCH", time.time()))
+          duration = round(max(0.0, time.time() - start), 2)
+          Path("reports/timing-dast-scan.json").write_text(
+              json.dumps(
+                  {
+                      "job": "dast-scan",
+                      "status": sys.argv[1],
+                      "duration_seconds": duration,
+                      "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                      "run_number": os.environ.get("GITHUB_RUN_NUMBER", ""),
+                      "sha": os.environ.get("GITHUB_SHA", ""),
+                      "ref_name": os.environ.get("GITHUB_REF_NAME", ""),
+                      "event_name": os.environ.get("GITHUB_EVENT_NAME", ""),
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload DAST artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifact-dast-scan
+          path: reports/
+          if-no-files-found: warn
+
+  quality-gate:
+    name: "Quality Gate"
+    runs-on: ubuntu-latest
+    needs: [unit-test, secret-scan, sast-scan, sca-sbom, dast-scan]
+    if: always()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Download all security and test artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: artifact-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Evaluate Quality Gate against policy/quality-gate.json
+        shell: bash
+        run: |
+          set +e
+          python scripts/evaluate_gate.py \
+            --artifacts-dir artifacts \
+            --policy policy/quality-gate.json \
+            --output artifacts/quality-gate-result.json
+          GATE_RC=$?
+          set -e
+          echo "GATE_RC=$GATE_RC" >> "$GITHUB_ENV"
+
+      - name: Upload Quality Gate verdict artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifact-quality-gate
+          path: artifacts/quality-gate-result.json
+          if-no-files-found: warn
+
+      - name: Enforce Quality Gate decision
+        shell: bash
+        run: |
+          if [ "${GATE_RC:-1}" -ne 0 ]; then
+            echo "Quality Gate BLOCKED this build/PR. Inspect summary and artifacts above."
+            exit 1
+          fi
+          echo "Quality Gate PASSED."

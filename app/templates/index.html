@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ - DevSecOps Notes Lab{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="header-row">
+    <h1>Ghi chú bảo mật Web</h1>
+    <span class="badge {{ badge_class }}">Lượt truy cập: {{ visits }}</span>
+  </div>
+  <form method="get" action="{{ url_for('main.search') }}" class="search-form">
+    <input type="text" name="q" placeholder="Tìm kiếm ghi chú theo từ khóa..." required>
+    <button type="submit">Tìm kiếm</button>
+  </form>
+</section>
+
+{% if username %}
+<section class="card">
+  <h2>Tạo ghi chú mới</h2>
+  <form method="post" action="{{ url_for('main.add_note') }}" class="stack-form">
+    <label for="title">Tiêu đề</label>
+    <input id="title" type="text" name="title" required>
+
+    <label for="content">Nội dung</label>
+    <textarea id="content" name="content" rows="3" required></textarea>
+
+    <label class="checkbox-row">
+      <input type="checkbox" name="is_public" value="true" checked>
+      Công khai ghi chú
+    </label>
+
+    <button type="submit">Lưu ghi chú</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Danh sách ghi chú công khai ({{ notes|length }})</h2>
+  <ul class="note-list">
+    {% for note in notes %}
+      <li>
+        <strong>{{ note.title }}</strong>
+        <span class="meta">bởi {{ note.owner }}</span>
+        <p>{{ note.content }}</p>
+      </li>
+    {% else %}
+      <li>Chưa có ghi chú nào.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{
+  "policy_version": "1.0",
+  "description": "Quality Gate Policy-as-Code cho pipeline DevSecOps Flask Lab",
+  "gates": {
+    "pytest": {
+      "require_total_gt_zero": true,
+      "max_failed": 0,
+      "max_errors": 0
+    },
+    "gitleaks": {
+      "max_findings": 0
+    },
+    "bandit": {
+      "max_high": 0,
+      "max_medium": 0,
+      "max_low": 3
+    },
+    "semgrep": {
+      "max_error": 0,
+      "max_warning": 0
+    },
+    "trivy_fs": {
+      "max_critical": 0,
+      "max_high": 0
+    },
+    "trivy_image": {
+      "max_critical": 0,
+      "max_high": 0
+    },
+    "trivy_config": {
+      "max_critical": 0,
+      "max_high": 0
+    },
+    "cyclonedx": {
+      "min_components": 1
+    },
+    "zap": {
+      "max_high": 0,
+      "max_medium": 0,
+      "blocked_plugin_ids": ["10038", "10020", "10021", "10010", "10054"]
+    }
+  }
+}

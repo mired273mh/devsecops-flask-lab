@@ -1,0 +1,5 @@
+# Công cụ kiểm thử & phân tích tĩnh dùng cho local và CI (tách riêng khỏi runtime image)
+pytest==9.2.0
+bandit==1.9.4
+semgrep==1.190.0
+cyclonedx-bom==9.0.2

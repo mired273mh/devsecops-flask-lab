@@ -1,0 +1,43 @@
+rules:
+  - id: flask-sqli-fstring
+    message: "[VULN-01] Potential SQL Injection: constructing SQL query with f-string or string interpolation."
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-89"
+      owasp: "A03:2021 - Injection"
+    pattern-either:
+      - pattern: $CONN.execute(f"...{...}...", ...)
+      - pattern: $CURSOR.execute(f"...{...}...", ...)
+
+  - id: flask-render-template-string-xss
+    message: "[VULN-02] Potential Reflected XSS / SSTI: passing dynamic f-string or unescaped HTML into render_template_string."
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-79"
+      owasp: "A03:2021 - Injection"
+    pattern-either:
+      - pattern: render_template_string(f"...{...}...", ...)
+      - pattern: Markup(f"...{...}...", ...)
+
+  - id: flask-debug-mode-enabled
+    message: "[VULN-03] Flask debug=True exposes the interactive Werkzeug debugger (RCE risk)."
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-489"
+      owasp: "A05:2021 - Security Misconfiguration"
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: flask-bind-all-interfaces
+    message: "[VULN-03] Binding Flask development server directly to 0.0.0.0 exposes it on all network interfaces."
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-605"
+    pattern: $APP.run(..., host="0.0.0.0", ...)

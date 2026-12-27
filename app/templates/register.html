@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký - DevSecOps Notes Lab{% endblock %}
+
+{% block content %}
+<section class="card narrow">
+  <h1>Đăng ký tài khoản</h1>
+  {% if error %}
+    <p class="alert">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('main.register') }}" class="stack-form">
+    <label for="username">Tên đăng nhập (tối thiểu 3 ký tự)</label>
+    <input id="username" type="text" name="username" minlength="3" required>
+
+    <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+    <input id="password" type="password" name="password" minlength="6" required>
+
+    <button type="submit">Tạo tài khoản</button>
+  </form>
+</section>
+{% endblock %}
