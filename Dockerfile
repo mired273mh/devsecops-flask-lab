@@ -17,5 +17,4 @@ RUN mkdir -p /app/data
 EXPOSE 5000
 
 # [VULN-07] Container chạy dưới quyền root (không khai báo USER non-root) & thiếu HEALTHCHECK (CWE-250)
-# [VULN-03] Chạy bằng Flask development server (debug=True) thay cho WSGI server an toàn
-CMD ["python", "run.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--access-logfile", "-", "run:app"]
