@@ -20,7 +20,7 @@
 | **3. SAST** | `bandit==1.9.4`, `semgrep==1.190.0` | Chạy `semgrep scan --config p/python --config .semgrep/custom-flask-rules.yml` chế độ standalone, không cần `SEMGREP_APP_TOKEN`. |
 | **4. SCA & Container IaC** | `aquasecurity/trivy-action@v0.36.0` (ghim `version: 'v0.70.0'`) | Quét 3 lớp: `fs` (`requirements.txt`), `image` (Docker image), `config` (`Dockerfile`). |
 | **5. SBOM** | `cyclonedx-bom==9.0.2` | Xuất `sbom.cdx.json` chuẩn CycloneDX `1.6` từ `requirements.txt` bằng `cyclonedx-py requirements`. |
-| **6. DAST** | `ghcr.io/zaproxy/zaproxy:2.17.1-bare` | Chạy `zap-baseline.py` trong mạng Docker cô lập `lab-dast-net`, xuất báo cáo JSON qua cờ `-J`. |
+| **6. DAST** | `ghcr.io/zaproxy/zaproxy:2.17.1` | Chạy `zap-baseline.py` trong mạng Docker cô lập `lab-dast-net`, xuất báo cáo JSON qua cờ `-J`. |
 
 ---
 
@@ -64,6 +64,7 @@ devsecops-flask-lab/
 ├── docker-compose.yml                  # Mạng cô lập lab-dast-net chạy ứng dụng và kiểm thử cục bộ
 ├── requirements.txt                    # Dependencies runtime ghim cứng (tách khỏi dev/security tools)
 ├── requirements-dev.txt                # Công cụ pytest/SAST/SBOM ghim cứng
+├── pytest.ini                          # Cấu hình pythonpath = . và testpaths cho pytest
 ├── run.py                              # Entrypoint chạy local / Baseline server
 └── README.md                           # Hướng dẫn vận hành, tái tạo thực nghiệm & quy trình rollback
 ```
@@ -87,7 +88,7 @@ flowchart TD
         J2["2. Secret Scan (Gitleaks v8.30.1)\n-> gitleaks.json"]
         J3["3. SAST (Bandit 1.9.4 + Semgrep 1.190.0)\n-> bandit.json, semgrep.json"]
         J4["4-5. SCA & SBOM (CycloneDX 9.0.2 + Trivy v0.70.0)\n-> sbom.cdx.json, trivy-fs/image/config.json"]
-        J5["6. DAST (Docker lab-dast-net + ZAP 2.17.1-bare)\nTarget: http://app:5000 -> zap-report.json"]
+        J5["6. DAST (Docker lab-dast-net + ZAP 2.17.1)\nTarget: http://app:5000 -> zap-report.json"]
     end
 
     J1 --> UP["Upload Artifacts (if: always())"]

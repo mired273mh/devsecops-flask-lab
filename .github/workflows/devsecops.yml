@@ -18,7 +18,7 @@ env:
   PYTHON_VERSION: "3.12.16"
   GITLEAKS_VERSION: "v8.30.1"
   TRIVY_VERSION: "v0.70.0"
-  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1-bare"
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.17.1"
 
 jobs:
   unit-test:
@@ -52,7 +52,7 @@ jobs:
         run: |
           mkdir -p reports
           set +e
-          pytest -v --junitxml=reports/pytest-junit.xml 2>&1 | tee reports/pytest.log
+          python -m pytest -v --junitxml=reports/pytest-junit.xml 2>&1 | tee reports/pytest.log
           PYTEST_RC=${PIPESTATUS[0]}
           set -e
           python3 - <<'PY' "$PYTEST_RC"
