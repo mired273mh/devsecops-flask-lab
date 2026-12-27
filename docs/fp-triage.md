@@ -7,8 +7,8 @@
 | **Mã đối chiếu** | `FP-01` |
 | **Công cụ & Rule ID** | Bandit `1.9.4` — `B311` (`blacklist`: Standard pseudo-random generators) |
 | **Mức độ theo công cụ** | `Severity: LOW` / `Confidence: HIGH` |
-| **Vị trí mã nguồn** | `app/routes.py` (`badge_class = random.choice(UI_BADGE_CLASSES)`) |
-| **Minh chứng gốc** | `D:\Projects\evidence\baseline\bandit.json` (Baseline Run `#52151002705`) |
+| **Vị trí mã nguồn** | `app/routes.py` (`badge_class = random.choice(UI_BADGE_CLASSES)  # nosec B311`) |
+| **Minh chứng gốc** | [bandit.json](../evidence/baseline/bandit.json) (Baseline Run `#52151002705`) |
 | **Kết luận xác minh** | **False Positive (ngữ cảnh phi bảo mật)** |
 
 ### Lý do kỹ thuật
