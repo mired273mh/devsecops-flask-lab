@@ -651,7 +651,7 @@ def plot_findings_comparison(df: pd.DataFrame, out_path: Path) -> None:
     )
     plt.tight_layout(rect=[0, 0.04, 1, 1])
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=300)
+    fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
 
@@ -739,7 +739,7 @@ def plot_pipeline_timing(df: pd.DataFrame, out_path: Path) -> None:
     )
     plt.tight_layout(rect=[0, 0.11, 1, 1])
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=300)
+    fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
 
@@ -816,7 +816,7 @@ def plot_triage_accuracy(df: pd.DataFrame, out_path: Path) -> None:
     )
     plt.tight_layout(rect=[0, 0.05, 1, 1])
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=300)
+    fig.savefig(out_path, dpi=300, bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
 
 

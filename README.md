@@ -2,6 +2,15 @@
 
 Dự án thực nghiệm cho **Đề tài 10: Tích hợp kiểm soát an toàn vào vòng đời phát triển ứng dụng Web (Secure SDLC)** trên ứng dụng web mẫu **Python Flask + SQLite** đóng gói bằng Docker, tự động hóa hoàn toàn kiểm soát bảo mật và cổng chất lượng (**Quality Gate**) trên GitHub Actions (`ubuntu-latest`).
 
+## Thông tin nhóm thực hiện & Minh chứng nộp bài
+
+| Hạng mục | Thông tin chính thức |
+| :--- | :--- |
+| **Thành viên 1 (`TV1`)** | **Ngô Phú Minh Hùng** — `077206003789` *(Nhóm trưởng — App, Tests, Quality Gate & Branch Protection)* |
+| **Thành viên 2 (`TV2`)** | **Nguyễn Ngọc Đông** — `075207024208` *(Gitleaks, Bandit/Semgrep, FP Triage & Regression)* |
+| **Thành viên 3 (`TV3`)** | **Trương Hoàng Việt Hùng** — `079206039582` *(Trivy, CycloneDX SBOM, OWASP ZAP DAST & Analytics)* |
+| **Video Demo** | [docs/demo/devsecops-flask-lab-demo.mp4](docs/demo/devsecops-flask-lab-demo.mp4) *(1080p MP4 — xem trực tiếp trong repo hoặc tải về)* |
+
 ---
 
 ## 1. Kiến trúc Pipeline 6 lớp & Quality Gate
@@ -80,14 +89,20 @@ Dữ liệu thô được lưu đầy đủ tại [evidence/](evidence/) và t�
 
 ---
 
-## 4. Cấu trúc tài liệu & thư mục chính
+## 4. Mục lục hồ sơ & Minh chứng thực nghiệm
 
+### Tài liệu kỹ thuật & Quản trị
 - [docs/architecture.md](docs/architecture.md): Thiết kế kiến trúc 6 lớp, ma trận 7 lỗ hổng + `FP-01` và chính sách Quality Gate.
 - [docs/fp-triage.md](docs/fp-triage.md): Biên bản xác minh False Positive `FP-01` (`Bandit B311`) và chính sách Gitleaks trên PR.
 - [docs/traceability-matrix.md](docs/traceability-matrix.md) & [docs/traceability-matrix.csv](docs/traceability-matrix.csv): Ma trận truy vết minh chứng `EVID-01..EVID-14`.
 - [docs/sbom-and-tool-tradeoffs.md](docs/sbom-and-tool-tradeoffs.md): Phân tích SBOM CycloneDX, quy trình xử lý CVE và trade-off công cụ.
 - [docs/ai-disclosure.md](docs/ai-disclosure.md): Bảng công khai sử dụng công cụ AI và phạm vi kiểm chứng của nhóm.
 - [scripts/evaluate_gate.py](scripts/evaluate_gate.py) & [scripts/analyze_evidence.py](scripts/analyze_evidence.py): Script đánh giá Quality Gate và script phân tích số liệu thực nghiệm.
+
+### Dữ liệu thô 3 trạng thái & Báo cáo tổng hợp
+- Minh chứng thô GitHub Actions: [evidence/baseline/](evidence/baseline/) (Run `#52151002705`), [evidence/remediated/](evidence/remediated/) (Run `#52154833233`), [evidence/regression/](evidence/regression/) (Run `#52155855661`).
+- Bảng CSV tổng hợp: [findings_comparison.csv](analysis/csv/findings_comparison.csv), [pipeline_timing.csv](analysis/csv/pipeline_timing.csv), [triage_accuracy.csv](analysis/csv/triage_accuracy.csv), [remediation_mttr.csv](analysis/csv/remediation_mttr.csv).
+- Biểu đồ `300 DPI`: [findings_before_after_regression.png](analysis/charts/findings_before_after_regression.png), [pipeline_stage_timing.png](analysis/charts/pipeline_stage_timing.png), [triage_accuracy_precision.png](analysis/charts/triage_accuracy_precision.png).
 
 ---
 
@@ -113,6 +128,7 @@ bandit -r --ini .bandit
 ```powershell
 docker compose up --build -d
 Invoke-WebRequest http://127.0.0.1:5000/health -UseBasicParsing
+# Hoặc trên Linux/macOS: curl -fsS http://127.0.0.1:5000/health
 # Kiểm tra xong thì tắt container:
 docker compose down
 ```
