@@ -1,6 +1,11 @@
 # Ma trận truy vết minh chứng (Traceability Matrix)
 
 > Bảng đối chiếu toàn bộ phép thử kỹ thuật, kết quả kỳ vọng, kết quả thực nghiệm đo được và đường dẫn minh chứng gốc qua 3 trạng thái (*Baseline*, *Remediated*, *Controlled Regression*).
+>
+> **Phân công thành viên:**
+> - **TV1:** **Ngô Phú Minh Hùng** (`077206003789` — Nhóm trưởng) *(App Flask, Unit/Security Tests, Quality Gate & Branch Protection)*
+> - **TV2:** **Nguyễn Ngọc Đông** (`075207024208`) *(Secret Scan Gitleaks, SAST Bandit/Semgrep, FP Triage & Regression Test)*
+> - **TV3:** **Trương Hoàng Việt Hùng** (`079206039582`) *(SCA/IaC Trivy, SBOM CycloneDX, OWASP ZAP DAST & Analytics)*
 
 | Mã minh chứng | Phép thử | Kết quả mong đợi | Kết quả thực tế | Tệp / Ảnh liên quan | Thành viên chịu trách nhiệm |
 | :--- | :--- | :--- | :--- | :--- | :--- |
