@@ -1,0 +1,29 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.70.0"
+  },
+  "ReportID": "01a2b8dc-f798-7594-81cb-a6a5314a6e76",
+  "CreatedAt": "2026-12-27T18:56:58.776368256Z",
+  "ArtifactID": "sha256:be4ab194f8022ff648073d27c59312012d49f112482befe9fa5b48131cd80a81",
+  "ArtifactName": ".",
+  "ArtifactType": "repository",
+  "Metadata": {
+    "RepoURL": "https://github.com/mired273mh/devsecops-flask-lab",
+    "Commit": "e2ac8fb964776213bcbd0f3f48314193cee81c43",
+    "CommitMsg": "Merge b3a4e70e22269a45cf6dfd9d2abc8eacf2eaec04 into 4884c636a7793d805ae6022f71dc5a13f2dc44f4",
+    "Author": "Minh Hùng \u003cmired273.mh@gmail.com\u003e",
+    "Committer": "GitHub \u003cnoreply@github.com\u003e"
+  },
+  "Results": [
+    {
+      "Target": "Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {
+        "Successes": 27,
+        "Failures": 0
+      }
+    }
+  ]
+}

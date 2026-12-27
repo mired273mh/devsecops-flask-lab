@@ -1,0 +1,9 @@
+﻿tool,layer,raw_total_findings,true_positive,false_positive,informational_non_vuln,actionable_total,precision_pct,notes
+Gitleaks v8.30.1,2. Secret Scan,2,2,0,0,2,100.0,2/2 phát hiện đúng fake secret/token (VULN-04) ở app/config.py
+Bandit 1.9.4,3a. SAST (Bandit),7,6,1,0,7,85.71,"6 TP (B201, B104, B608 x2, B105 x2); 1 FP (FP-01: B311 random UI badge)"
+Semgrep 1.190.0,3b. SAST (Semgrep),9,9,0,0,9,100.0,9/9 cảnh báo trỏ đúng vị trí VULN-01/02/03 (gồm 1 rule django trùng mẫu ở routes.py)
+Trivy FS v0.70.0,4a. SCA (Dependencies),13,13,0,0,13,100.0,"13/13 CVE thật trên Flask 3.0.0, Jinja2 3.1.2, Werkzeug 3.0.1 (VULN-05)"
+Trivy Image v0.70.0,4b. SCA (Container Image),19,19,0,0,19,100.0,"13 CVE app packages + 6 CVE thật ở pip 25.0.1 (công cụ build base image, không lộ qua HTTP runtime)"
+Trivy Config v0.70.0,4c. IaC (Dockerfile),2,2,0,0,2,100.0,2/2 misconfiguration thật trên Dockerfile: DS-0002 (root) & DS-0026 (HEALTHCHECK)
+OWASP ZAP 2.17.1,6. DAST (Baseline),12,9,0,3,9,100.0,"9 plugin cảnh báo thật (Medium 3, Low 6); 3 plugin Informational (10111, 10049, 10112)"
+TOTAL_ALL_TOOLS,Tổng hợp 6 lớp,64,60,1,3,61,98.36,Tỷ lệ xác minh đúng tổng thể trên toàn bộ cảnh báo có mức độ Low trở lên

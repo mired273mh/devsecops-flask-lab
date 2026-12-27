@@ -1,0 +1,10 @@
+{
+  "job": "sast-scan",
+  "status": "success",
+  "duration_seconds": 15.89,
+  "run_id": "52154833233",
+  "run_number": "4",
+  "sha": "a80ccacc3820cce5ba89991bd1b5a965ec9a2053",
+  "ref_name": "1/merge",
+  "event_name": "pull_request"
+}

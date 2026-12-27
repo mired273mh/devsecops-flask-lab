@@ -1,0 +1,27 @@
+[
+ {
+  "RuleID": "lab-fake-secret",
+  "Description": "Detected hardcoded fake lab secret/token (CWE-798)",
+  "StartLine": 14,
+  "EndLine": 14,
+  "StartColumn": 31,
+  "EndColumn": 65,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "app/config.py",
+  "SymlinkFile": "",
+  "Commit": "b3a4e70e22269a45cf6dfd9d2abc8eacf2eaec04",
+  "Link": "https://github.com/mired273mh/devsecops-flask-lab/blob/b3a4e70e22269a45cf6dfd9d2abc8eacf2eaec04/app/config.py#L14",
+  "Entropy": 4.593429,
+  "Author": "mired273mh",
+  "Email": "247734525+mired273mh@users.noreply.github.com",
+  "Date": "2026-12-27T18:55:43Z",
+  "Message": "test(regression): intentionally introduce fake partner token for PR gate verification",
+  "Tags": [
+   "lab",
+   "secret",
+   "cwe-798"
+  ],
+  "Fingerprint": "b3a4e70e22269a45cf6dfd9d2abc8eacf2eaec04:app/config.py:lab-fake-secret:14"
+ }
+]

@@ -1,0 +1,10 @@
+{
+  "job": "sca-sbom",
+  "status": "success",
+  "duration_seconds": 32.76,
+  "run_id": "52151002705",
+  "run_number": "2",
+  "sha": "20561fe82e20642f4a36b8268efb499a7c4cb78e",
+  "ref_name": "main",
+  "event_name": "push"
+}

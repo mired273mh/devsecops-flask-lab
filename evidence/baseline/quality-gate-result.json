@@ -1,0 +1,221 @@
+{
+  "evaluated_at_utc": "2026-12-27T18:18:00.745840+00:00",
+  "policy_version": "1.0",
+  "verdict": "FAIL",
+  "checks": [
+    {
+      "tool": "pytest",
+      "layer": "1. Unit Test",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "summary": "5/5 passed (failed=0, errors=0)",
+      "reasons": []
+    },
+    {
+      "tool": "gitleaks",
+      "layer": "2. Secret Scan",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 2,
+      "summary": "2 secret(s)",
+      "reasons": [
+        "Phát hiện 2 secret bị lộ (> 0)"
+      ]
+    },
+    {
+      "tool": "bandit",
+      "layer": "3a. SAST (Bandit)",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 3,
+        "LOW": 3,
+        "INFO": 0
+      },
+      "total": 7,
+      "summary": "H:1 M:3 L:3",
+      "reasons": [
+        "HIGH = 1 > 0",
+        "MEDIUM = 3 > 0"
+      ]
+    },
+    {
+      "tool": "semgrep",
+      "layer": "3b. SAST (Semgrep)",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 4,
+        "MEDIUM": 5,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 9,
+      "summary": "H:4 M:5 I:0",
+      "reasons": [
+        "ERROR/HIGH = 4 > 0",
+        "WARNING/MEDIUM = 5 > 0"
+      ]
+    },
+    {
+      "tool": "trivy_fs",
+      "layer": "4a. SCA (Trivy FS)",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 11,
+        "LOW": 1,
+        "INFO": 0
+      },
+      "total": 13,
+      "summary": "C:0 H:1 M:11 L:1",
+      "reasons": [
+        "HIGH = 1 > 0"
+      ]
+    },
+    {
+      "tool": "trivy_image",
+      "layer": "4b. SCA (Trivy Image)",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 16,
+        "LOW": 2,
+        "INFO": 0
+      },
+      "total": 19,
+      "summary": "C:0 H:1 M:16 L:2",
+      "reasons": [
+        "HIGH = 1 > 0"
+      ]
+    },
+    {
+      "tool": "trivy_config",
+      "layer": "4c. IaC (Trivy Config)",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 0,
+        "LOW": 1,
+        "INFO": 0
+      },
+      "total": 2,
+      "summary": "C:0 H:1 M:0 L:1",
+      "reasons": [
+        "HIGH = 1 > 0"
+      ]
+    },
+    {
+      "tool": "cyclonedx",
+      "layer": "5. SBOM (CycloneDX)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 4,
+      "summary": "4 components (spec 1.6)",
+      "reasons": []
+    },
+    {
+      "tool": "zap",
+      "layer": "6. DAST (OWASP ZAP)",
+      "status": "FAIL",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 3,
+        "LOW": 6,
+        "INFO": 3
+      },
+      "total": 12,
+      "blocked_plugins_hit": [
+        "10010",
+        "10020",
+        "10021",
+        "10038",
+        "10054"
+      ],
+      "summary": "H:0 M:3 L:6 I:3",
+      "reasons": [
+        "Medium alerts = 3 > 0",
+        "Vi phạm plugin bắt buộc chặn: 10010 (Cookie No HttpOnly Flag), 10020 (Missing Anti-clickjacking Header), 10021 (X-Content-Type-Options Header Missing), 10038 (Content Security Policy (CSP) Header Not Set), 10054 (Cookie without SameSite Attribute)"
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "job": "dast-scan",
+      "status": "success",
+      "duration_seconds": 69.04,
+      "run_id": "52151002705",
+      "run_number": "2",
+      "sha": "20561fe82e20642f4a36b8268efb499a7c4cb78e",
+      "ref_name": "main",
+      "event_name": "push"
+    },
+    {
+      "job": "sast-scan",
+      "status": "success",
+      "duration_seconds": 11.44,
+      "run_id": "52151002705",
+      "run_number": "2",
+      "sha": "20561fe82e20642f4a36b8268efb499a7c4cb78e",
+      "ref_name": "main",
+      "event_name": "push"
+    },
+    {
+      "job": "sca-sbom",
+      "status": "success",
+      "duration_seconds": 32.76,
+      "run_id": "52151002705",
+      "run_number": "2",
+      "sha": "20561fe82e20642f4a36b8268efb499a7c4cb78e",
+      "ref_name": "main",
+      "event_name": "push"
+    },
+    {
+      "job": "secret-scan",
+      "status": "success",
+      "duration_seconds": 1.36,
+      "run_id": "52151002705",
+      "run_number": "2",
+      "sha": "20561fe82e20642f4a36b8268efb499a7c4cb78e",
+      "ref_name": "main",
+      "event_name": "push"
+    },
+    {
+      "job": "unit-test",
+      "status": "success",
+      "duration_seconds": 4.72,
+      "run_id": "52151002705",
+      "run_number": "2",
+      "sha": "20561fe82e20642f4a36b8268efb499a7c4cb78e",
+      "ref_name": "main",
+      "event_name": "push"
+    }
+  ]
+}
