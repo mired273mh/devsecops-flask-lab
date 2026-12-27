@@ -98,9 +98,10 @@ def authenticate_user(
     conn: sqlite3.Connection, username: str, raw_password: str
 ) -> dict | None:
     """Xác thực tài khoản người dùng."""
-    # [VULN-01] SQL Injection (CWE-89): Nối trực tiếp username vào chuỗi truy vấn SQL
+    # [FIX][VULN-01] Dùng parameterized query (?) ngăn SQL Injection (CWE-89)
     row = conn.execute(
-        f"SELECT id, username, password_hash FROM users WHERE username = '{username}'"
+        "SELECT id, username, password_hash FROM users WHERE username = ?",
+        (username,),
     ).fetchone()
     if row is None:
         return None
@@ -135,8 +136,12 @@ def list_public_notes(conn: sqlite3.Connection) -> list[dict]:
 
 def search_notes(conn: sqlite3.Connection, query: str) -> list[dict]:
     """Tìm kiếm ghi chú công khai theo từ khóa."""
-    # [VULN-01] SQL Injection (CWE-89): Nối f-string trực tiếp vào câu lệnh SQL tìm kiếm
+    # [FIX][VULN-01] Dùng parameterized query (?) ngăn SQL Injection (CWE-89)
+    pattern = f"%{query}%"
     rows = conn.execute(
-        f"SELECT id, title, content, owner, created_at FROM notes WHERE is_public = 1 AND (title LIKE '%{query}%' OR content LIKE '%{query}%') ORDER BY id DESC"
+        "SELECT id, title, content, owner, created_at FROM notes "
+        "WHERE is_public = 1 AND (title LIKE ? OR content LIKE ?) "
+        "ORDER BY id DESC",
+        (pattern, pattern),
     ).fetchall()
     return [dict(row) for row in rows]
