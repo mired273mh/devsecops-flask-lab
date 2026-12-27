@@ -1,0 +1,198 @@
+{
+  "evaluated_at_utc": "2026-12-27T18:49:16.648857+00:00",
+  "policy_version": "1.0",
+  "verdict": "PASS",
+  "checks": [
+    {
+      "tool": "pytest",
+      "layer": "1. Unit Test",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "errors": 0,
+      "summary": "10/10 passed (failed=0, errors=0)",
+      "reasons": []
+    },
+    {
+      "tool": "gitleaks",
+      "layer": "2. Secret Scan",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 0,
+      "summary": "0 secret(s)",
+      "reasons": []
+    },
+    {
+      "tool": "bandit",
+      "layer": "3a. SAST (Bandit)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 0,
+      "summary": "H:0 M:0 L:0",
+      "reasons": []
+    },
+    {
+      "tool": "semgrep",
+      "layer": "3b. SAST (Semgrep)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 0,
+      "summary": "H:0 M:0 I:0",
+      "reasons": []
+    },
+    {
+      "tool": "trivy_fs",
+      "layer": "4a. SCA (Trivy FS)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 0,
+      "summary": "C:0 H:0 M:0 L:0",
+      "reasons": []
+    },
+    {
+      "tool": "trivy_image",
+      "layer": "4b. SCA (Trivy Image)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 5,
+        "LOW": 1,
+        "INFO": 0
+      },
+      "total": 6,
+      "summary": "C:0 H:0 M:5 L:1",
+      "reasons": []
+    },
+    {
+      "tool": "trivy_config",
+      "layer": "4c. IaC (Trivy Config)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 0,
+      "summary": "C:0 H:0 M:0 L:0",
+      "reasons": []
+    },
+    {
+      "tool": "cyclonedx",
+      "layer": "5. SBOM (CycloneDX)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 0
+      },
+      "total": 4,
+      "summary": "4 components (spec 1.6)",
+      "reasons": []
+    },
+    {
+      "tool": "zap",
+      "layer": "6. DAST (OWASP ZAP)",
+      "status": "PASS",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "INFO": 3
+      },
+      "total": 3,
+      "blocked_plugins_hit": [],
+      "summary": "H:0 M:0 L:0 I:3",
+      "reasons": []
+    }
+  ],
+  "timings": [
+    {
+      "job": "dast-scan",
+      "status": "success",
+      "duration_seconds": 74.25,
+      "run_id": "52154833233",
+      "run_number": "4",
+      "sha": "a80ccacc3820cce5ba89991bd1b5a965ec9a2053",
+      "ref_name": "1/merge",
+      "event_name": "pull_request"
+    },
+    {
+      "job": "sast-scan",
+      "status": "success",
+      "duration_seconds": 15.89,
+      "run_id": "52154833233",
+      "run_number": "4",
+      "sha": "a80ccacc3820cce5ba89991bd1b5a965ec9a2053",
+      "ref_name": "1/merge",
+      "event_name": "pull_request"
+    },
+    {
+      "job": "sca-sbom",
+      "status": "success",
+      "duration_seconds": 37.58,
+      "run_id": "52154833233",
+      "run_number": "4",
+      "sha": "a80ccacc3820cce5ba89991bd1b5a965ec9a2053",
+      "ref_name": "1/merge",
+      "event_name": "pull_request"
+    },
+    {
+      "job": "secret-scan",
+      "status": "success",
+      "duration_seconds": 2.28,
+      "run_id": "52154833233",
+      "run_number": "4",
+      "sha": "a80ccacc3820cce5ba89991bd1b5a965ec9a2053",
+      "ref_name": "1/merge",
+      "event_name": "pull_request"
+    },
+    {
+      "job": "unit-test",
+      "status": "success",
+      "duration_seconds": 9.44,
+      "run_id": "52154833233",
+      "run_number": "4",
+      "sha": "a80ccacc3820cce5ba89991bd1b5a965ec9a2053",
+      "ref_name": "1/merge",
+      "event_name": "pull_request"
+    }
+  ]
+}

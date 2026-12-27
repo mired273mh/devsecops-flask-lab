@@ -1,0 +1,26 @@
+[
+ {
+  "RuleID": "lab-fake-secret",
+  "Description": "Detected hardcoded fake lab secret/token (CWE-798)",
+  "StartLine": 14,
+  "EndLine": 14,
+  "StartColumn": 31,
+  "EndColumn": 65,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "app/config.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.593429,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [
+   "lab",
+   "secret",
+   "cwe-798"
+  ],
+  "Fingerprint": "app/config.py:lab-fake-secret:14"
+ }
+]

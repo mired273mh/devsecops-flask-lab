@@ -404,7 +404,7 @@ jobs:
           version: ${{ env.TRIVY_VERSION }}
           scan-type: "config"
           scan-ref: "."
-          skip-dirs: ".git,.venv,reports,artifacts,docs,tests"
+          skip-dirs: ".git,.venv,reports,artifacts,docs,tests,evidence,analysis"
           format: "json"
           output: "reports/trivy-config.json"
           exit-code: "0"
