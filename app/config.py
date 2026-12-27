@@ -16,8 +16,9 @@ class Config:
         str(BASE_DIR / "data" / "lab.db"),
     )
 
-    # [VULN-06] Tắt cờ bảo mật Cookie trong bản Baseline để ZAP phát hiện (CWE-1004 / CWE-1275)
-    SESSION_COOKIE_HTTPONLY = False
-    SESSION_COOKIE_SAMESITE = None
+    # [VULN-06 Fixed] Bật cờ bảo mật Cookie và Anti-CSRF protection
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    CSRF_ENABLED = True
 
     TESTING = False
