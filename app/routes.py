@@ -5,7 +5,6 @@ from flask import (
     jsonify,
     redirect,
     render_template,
-    render_template_string,
     request,
     session,
     url_for,
@@ -53,34 +52,11 @@ def index():
 
 @bp.get("/search")
 def search():
-    """Tìm kiếm ghi chú công khai theo từ khóa q."""
+    """Tìm kiếm ghi chú công khai theo từ khóa q (render qua Jinja2 auto-escape)."""
     query = request.args.get("q", "").strip()
     db = get_db()
     notes = search_notes(db, query)
-
-    # [VULN-02] Reflected XSS (CWE-79): Render trực tiếp HTML bằng render_template_string với input chưa escape
-    items_html = "".join(
-        f"<li><strong>{n['title']}</strong> ({n['owner']}): {n['content']}</li>"
-        for n in notes
-    )
-    return render_template_string(
-        f"""<!doctype html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <title>Tìm kiếm - DevSecOps Lab</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-  <main class="container">
-    <h1>Kết quả tìm kiếm cho: {query}</h1>
-    <p>Tìm thấy {len(notes)} ghi chú phù hợp.</p>
-    <ul class="note-list">{items_html}</ul>
-    <p><a href="/">Quay lại trang chủ</a></p>
-  </main>
-</body>
-</html>"""
-    )
+    return render_template("search.html", query=query, notes=notes)
 
 
 @bp.route("/register", methods=["GET", "POST"])

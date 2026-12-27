@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Tìm kiếm - DevSecOps Notes Lab{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Kết quả tìm kiếm cho: {{ query }}</h1>
+  <p>Tìm thấy {{ notes|length }} ghi chú phù hợp.</p>
+  <ul class="note-list">
+    {% for note in notes %}
+      <li>
+        <strong>{{ note.title }}</strong>
+        <span class="meta">({{ note.owner }})</span>
+        <p>{{ note.content }}</p>
+      </li>
+    {% else %}
+      <li>Không tìm thấy ghi chú nào phù hợp.</li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('main.index') }}">Quay lại trang chủ</a></p>
+</section>
+{% endblock %}
