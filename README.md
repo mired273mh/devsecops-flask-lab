@@ -6,9 +6,9 @@ Dự án thực nghiệm cho **Đề tài 10: Tích hợp kiểm soát an toàn 
 
 | Hạng mục | Thông tin chính thức |
 | :--- | :--- |
-| **Thành viên 1 (`TV1`)** | **Ngô Phú Minh Hùng** — `077206003789` *(Nhóm trưởng — App, Tests, Quality Gate & Branch Protection)* |
-| **Thành viên 2 (`TV2`)** | **Nguyễn Ngọc Đông** — `075207024208` *(Gitleaks, Bandit/Semgrep, FP Triage & Regression)* |
-| **Thành viên 3 (`TV3`)** | **Trương Hoàng Việt Hùng** — `079206039582` *(Trivy, CycloneDX SBOM, OWASP ZAP DAST & Analytics)* |
+| **Thành viên 1** | **Ngô Phú Minh Hùng** — `077206003789` *(Nhóm trưởng — App, Tests, Quality Gate & Branch Protection)* |
+| **Thành viên 2** | **Nguyễn Ngọc Đông** — `075207024208` *(Gitleaks, Bandit/Semgrep, FP Triage & Regression)* |
+| **Thành viên 3** | **Trương Hoàng Việt Hùng** — `079206039582` *(Trivy, CycloneDX SBOM, OWASP ZAP DAST & Analytics)* |
 | **Video Demo** | [demo/Nhom10_DeTai10_Demo.mp4](demo/Nhom10_DeTai10_Demo.mp4) (`1080p`, thuyết minh tiếng Việt) • Phụ đề: [demo/Nhom10_DeTai10_Demo.srt](demo/Nhom10_DeTai10_Demo.srt) |
 
 ---
@@ -97,6 +97,7 @@ Dữ liệu thô được lưu đầy đủ tại [evidence/](evidence/) và t�
 - [docs/traceability-matrix.md](docs/traceability-matrix.md) & [docs/traceability-matrix.csv](docs/traceability-matrix.csv): Ma trận truy vết minh chứng `EVID-01..EVID-14`.
 - [docs/sbom-and-tool-tradeoffs.md](docs/sbom-and-tool-tradeoffs.md): Phân tích SBOM CycloneDX, quy trình xử lý CVE và trade-off công cụ.
 - [docs/ai-disclosure.md](docs/ai-disclosure.md): Bảng công khai sử dụng công cụ AI và phạm vi kiểm chứng của nhóm.
+- [demo/Nhom10_DeTai10_Demo.mp4](demo/Nhom10_DeTai10_Demo.mp4) & [demo/Nhom10_DeTai10_Demo.srt](demo/Nhom10_DeTai10_Demo.srt): Video thuyết minh hoàn chỉnh (`1080p`, `03:17`) kèm phụ đề tiếng Việt.
 - [scripts/evaluate_gate.py](scripts/evaluate_gate.py) & [scripts/analyze_evidence.py](scripts/analyze_evidence.py): Script đánh giá Quality Gate và script phân tích số liệu thực nghiệm.
 
 ### Dữ liệu thô 3 trạng thái & Báo cáo tổng hợp

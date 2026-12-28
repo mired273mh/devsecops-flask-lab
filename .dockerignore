@@ -1,11 +1,14 @@
 .git
 .github
 .venv
+.venv-video
 venv
 __pycache__
 *.pyc
 .pytest_cache
 tests
+demo
+demo_output
 docs
 data
 *.db
