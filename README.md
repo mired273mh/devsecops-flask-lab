@@ -9,7 +9,7 @@ Dự án thực nghiệm cho **Đề tài 10: Tích hợp kiểm soát an toàn 
 | **Thành viên 1 (`TV1`)** | **Ngô Phú Minh Hùng** — `077206003789` *(Nhóm trưởng — App, Tests, Quality Gate & Branch Protection)* |
 | **Thành viên 2 (`TV2`)** | **Nguyễn Ngọc Đông** — `075207024208` *(Gitleaks, Bandit/Semgrep, FP Triage & Regression)* |
 | **Thành viên 3 (`TV3`)** | **Trương Hoàng Việt Hùng** — `079206039582` *(Trivy, CycloneDX SBOM, OWASP ZAP DAST & Analytics)* |
-| **Video Demo** | [docs/demo/devsecops-flask-lab-demo.mp4](docs/demo/devsecops-flask-lab-demo.mp4) *(1080p MP4 — xem trực tiếp trong repo hoặc tải về)* |
+| **Video Demo** | [demo/Nhom10_DeTai10_Demo.mp4](demo/Nhom10_DeTai10_Demo.mp4) (`1080p`, thuyết minh tiếng Việt) • Phụ đề: [demo/Nhom10_DeTai10_Demo.srt](demo/Nhom10_DeTai10_Demo.srt) |
 
 ---
 
