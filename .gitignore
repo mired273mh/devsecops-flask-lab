@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.venv-video/
 venv/
 *.egg-info/
 
@@ -25,10 +26,11 @@ data/
 .env.*
 !.env.example
 
-# Generated CI / Scan Outputs
+# Generated CI / Scan Outputs & Local Demo Drafts
 reports/
 artifacts/
 output/
+demo_output/
 *.log
 *.zip
 

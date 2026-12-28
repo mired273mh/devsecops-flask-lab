@@ -15,10 +15,12 @@ description = "Loại trừ tài liệu minh họa, dữ liệu thực nghiệm 
 paths = [
     '''^\.git/''',
     '''^\.venv/''',
+    '''^\.venv-video/''',
     '''^docs/''',
     '''^tests/''',
     '''^reports/''',
     '''^artifacts/''',
+    '''^demo_output/''',
     '''^evidence/''',
     '''^analysis/''',
     '''^\.env\.example$''',

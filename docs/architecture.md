@@ -46,6 +46,9 @@ devsecops-flask-lab/
 │       ├── login.html                  # Giao diện đăng nhập
 │       ├── register.html               # Giao diện đăng ký tài khoản test
 │       └── search.html                 # Kết quả tìm kiếm với Jinja2 auto-escaping (vá VULN-02)
+├── demo/
+│   ├── Nhom10_DeTai10_Demo.mp4         # Video demo hoàn chỉnh 1080p thuyết minh tiếng Việt
+│   └── Nhom10_DeTai10_Demo.srt         # Phụ đề SRT đồng bộ
 ├── docs/
 │   ├── architecture.md                 # Tài liệu kiến trúc & tiêu chí thực nghiệm
 │   ├── fp-triage.md                    # Biên bản triage False Positive FP-01 & chính sách Gitleaks
