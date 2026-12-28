@@ -1,0 +1,87 @@
+1
+00:00:00,300 --> 00:00:09,733
+Xin chào thầy cô. Đây là video demo chính thức đồ án An toàn thông tin, Đề tài 10: Tích hợp kiểm soát an toàn vào vòng đời phát triển ứng dụng Web.
+
+2
+00:00:09,867 --> 00:00:17,867
+Nhóm 10 gồm Ngô Phú Minh Hùng (nhóm trưởng), Nguyễn Ngọc Đông và Trương Hoàng Việt Hùng, xây dựng trên Flask, Docker và GitHub Actions.
+
+3
+00:00:18,467 --> 00:00:30,233
+Pipeline áp dụng kiến trúc thu thập toàn bộ bằng chứng: 5 nhánh pytest, Gitleaks, Bandit, Semgrep, Trivy, CycloneDX và OWASP ZAP chạy song song trước Quality Gate.
+
+4
+00:00:30,367 --> 00:00:36,900
+Nhóm cài sẵn 7 lỗ hổng thuộc 4 nhóm (SAST, Secret, SCA/IaC, DAST) và 1 ca dương tính giả Bandit B311 làm mẫu đối chứng.
+
+5
+00:00:37,500 --> 00:00:44,700
+Đây là ứng dụng ghi chú Flask sau khi khắc phục, chạy qua Gunicorn dưới người dùng không đặc quyền appuser trong Docker cô lập.
+
+6
+00:00:44,833 --> 00:00:55,500
+Template Jinja2 tự thoát ký tự chống XSS, còn phản hồi HTTP bổ sung đầy đủ CSP, X-Frame-Options, cookie HttpOnly SameSite và chống CSRF.
+
+7
+00:00:56,100 --> 00:01:05,033
+Kiểm thử cục bộ đạt 10/10 ca pytest gồm 5 test chức năng và 5 test hồi quy bảo mật, kèm Bandit và Gitleaks đều trả về 0 cảnh báo.
+
+8
+00:01:05,167 --> 00:01:15,733
+Chạy evaluate_gate.py trên 3 bộ dữ liệu thật: Baseline bị chặn (Exit 1), Remediated đạt toàn bộ (Exit 0), còn Regression bị chặn vì lộ bí mật.
+
+9
+00:01:16,333 --> 00:01:26,367
+Ở trạng thái Remediated, PR #1 vá lần lượt 7 lỗ hổng bằng các commit tách biệt và vượt qua 12/12 kiểm tra trên GitHub Actions Run 52154833233.
+
+10
+00:01:26,500 --> 00:01:33,333
+Thời gian khắc phục trung bình đạt 3.24 phút mỗi lỗ hổng trước khi được hợp nhất an toàn vào nhánh main tại tag remediated-v1.
+
+11
+00:01:33,933 --> 00:01:43,833
+Tệp SBOM CycloneDX 1.6 liệt kê 4 gói khai báo trong requirements.txt; nâng cấp Flask, Jinja2 và Werkzeug đưa 13 CVE về 0.
+
+12
+00:01:43,967 --> 00:01:52,900
+6 CVE tồn dư thuộc công cụ pip 25.0.1 trong base image không lộ qua HTTP, được quản lý ngoại lệ có thời hạn tối đa 30 ngày.
+
+13
+00:01:53,500 --> 00:02:00,300
+Ở bài thử hồi quy PR #2, nhánh test cố tình chèn một chuỗi token giả lập mới vào tệp app/config.py.
+
+14
+00:02:00,433 --> 00:02:10,467
+Dù 10/10 pytest vẫn xanh, Gitleaks phát hiện bí mật ngay lập tức, khiến Quality Gate báo đỏ và Branch Protection tự động khóa nút Merge vào main.
+
+15
+00:02:11,067 --> 00:02:20,267
+Quan sát lịch sử GitHub Actions, các mốc Baseline đỏ, Remediated xanh và hồi quy bị chặn đỏ được ghi nhận minh bạch qua từng Pull Request.
+
+16
+00:02:20,400 --> 00:02:28,900
+Biểu đồ so sánh cho thấy lỗi thư viện giảm từ 13 về 0, Bandit và Semgrep về 0, còn OWASP ZAP hết sạch lỗi Medium và Low.
+
+17
+00:02:29,500 --> 00:02:35,867
+Biểu đồ thời gian chỉ ra OWASP ZAP chiếm 51.3% đến 57.9% tổng thời gian cộng dồn (67 đến 74 giây).
+
+18
+00:02:36,000 --> 00:02:43,767
+Nhờ chạy song song 5 nhánh, đường găng chờ đợi giữ quanh 74 giây, cân bằng tốt giữa tốc độ và độ bao phủ.
+
+19
+00:02:44,367 --> 00:02:52,200
+Đối chiếu thủ công ghi nhận 60 True Positive và duy nhất 1 False Positive có kiểm soát là Bandit B311 chọn màu badge.
+
+20
+00:02:52,333 --> 00:02:58,133
+Nhờ đó tỷ lệ chính xác tổng thể đạt 98.36% trên toàn pipeline 6 lớp (Bandit đạt 85.71%).
+
+21
+00:02:58,733 --> 00:03:09,200
+Tổng kết: 7 lỗ hổng và 1 ca dương tính giả đã xử lý xong, Precision 98.36%, MTTR 3.24 phút, kiểm toán sạch ở mốc final-v1.
+
+22
+00:03:09,333 --> 00:03:17,467
+Mã nguồn sẵn sàng tái tạo qua pytest, docker compose và quy trình rollback an toàn. Cảm ơn thầy cô đã theo dõi!
