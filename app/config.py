@@ -10,6 +10,8 @@ class Config:
 
     SECRET_KEY = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
     LAB_EXTERNAL_API_TOKEN = os.environ.get("LAB_EXTERNAL_API_TOKEN")
+    # [REGRESSION][VULN-04] Cố tình đưa lại một fake secret mới để kiểm thử Quality Gate
+    PARTNER_WEBHOOK_TOKEN = "LAB_FAKE_TOKEN_Regr9a8B7c6D5e4F3g2H"
 
     DATABASE_PATH = os.environ.get(
         "DATABASE_PATH",
